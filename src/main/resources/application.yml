@@ -1,0 +1,70 @@
+# SysCoreFacturacion v2
+# Las claves NO van aqui: se leen de variables de entorno del servidor (seccion 3.11).
+# Parametros de negocio (lotes, plazos, ruta de archivos): FACTU.CONFIG_SUNAT.
+
+spring:
+  application:
+    name: syscore-facturacion
+  main:
+    banner-mode: off
+  datasource:
+    url: ${SYSCORE_DB_URL:jdbc:oracle:thin:@//localhost:1521/BDNX1}
+    username: ${SYSCORE_DB_USUARIO:LLE}
+    password: ${SYSCORE_DB_CLAVE}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      pool-name: syscore
+      maximum-pool-size: 8
+      minimum-idle: 2
+      connection-timeout: 30000
+      max-lifetime: 1800000
+      data-source-properties:
+        oracle.jdbc.timezoneAsRegion: false
+
+server:
+  port: ${SYSCORE_PUERTO:8090}
+  address: 127.0.0.1          # solo accesible desde el mismo servidor
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+syscore:
+  companias: ["01"]
+  tipos-documento: ["F", "B", "C", "NC"]
+  funcion-letras: FACTU.LETRAS
+  gre-habilitada: ${SYSCORE_GRE_HABILITADA:true}
+  verificar-arranque: true
+  ruta-archivos-defecto: C:/syscore/archivos
+  cuotas-por: NO_ORDEN
+  jobs:
+    inicio: 20000
+    comprobante: 15000
+    baja: 300000
+    resumen: 300000
+    gre: 15000
+    ticket: 60000
+    reproceso: 600000
+    alerta: 3600000
+    purga: "0 0 3 1 * *"
+
+sunat:
+  ambiente: ${SUNAT_AMBIENTE:BETA}
+  sol:
+    usuario: ${SUNAT_SOL_USUARIO}
+    clave: ${SUNAT_SOL_CLAVE}
+  certificado:
+    ruta: ${SUNAT_CERT_RUTA}
+    clave: ${SUNAT_CERT_CLAVE}
+    tipo: PKCS12
+    algoritmo: SHA256
+  gre:
+    client-id: ${SUNAT_GRE_CLIENT_ID:}
+    client-secret: ${SUNAT_GRE_CLIENT_SECRET:}
+  timeout-conexion-ms: 15000
+  timeout-lectura-ms: 60000

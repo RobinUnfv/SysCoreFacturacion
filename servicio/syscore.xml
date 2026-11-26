@@ -1,0 +1,24 @@
+<!-- WinSW: instala SysCoreFacturacion v2 como servicio de Windows (D8).
+     1. Copiar WinSW-x64.exe a esta carpeta con el nombre syscore.exe
+     2. Crear las variables de entorno del sistema (seccion 3.11)
+     3. syscore.exe install   /   syscore.exe start
+     El servicio corre con la cuenta dedicada (serviceaccount) y hereda las variables del sistema. -->
+<service>
+  <id>SysCoreFacturacion</id>
+  <name>SysCoreFacturacion v2</name>
+  <description>Envio de comprobantes electronicos, bajas, resumenes y guias a SUNAT</description>
+  <executable>%JAVA_HOME%\bin\java.exe</executable>
+  <arguments>-Xms256m -Xmx768m -Dfile.encoding=UTF-8 -Duser.timezone=America/Lima -jar "%BASE%\syscore-facturacion.jar"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="2 min"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>90 sec</stoptimeout>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+  <!-- <serviceaccount><username>.\svc_syscore</username><allowservicelogon>true</allowservicelogon></serviceaccount> -->
+</service>
